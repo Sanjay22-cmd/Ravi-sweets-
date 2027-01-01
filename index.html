@@ -13,21 +13,26 @@ main{max-width:1160px;margin:auto;padding:28px 18px 70px}.section-head{display:f
 footer{text-align:center;background:var(--deep);color:#f3d9b7;padding:25px 15px;font-size:13px}
 @media(max-width:820px){.layout{grid-template-columns:1fr}.cart{position:static;order:-1}.adminform{grid-template-columns:1fr 1fr}.hero{padding:35px 20px}.hero .seal{font-size:55px}}
 @media(max-width:480px){header{align-items:flex-start}.brand h1{font-size:19px}.logo{width:42px;height:42px}.nav .btn{padding:9px 11px;font-size:12px}.adminform{grid-template-columns:1fr}.hero .seal{display:none}}
-</style></head>
+</style>
+<style>
+.layout{display:block}
+.cart{position:static;margin-top:25px}
+</style>
+</head>
 <body>
 <header><div class="brand"><div class="logo">R</div><div><h1>RAVI SWEETS</h1><small>Traditional taste • Made with care</small></div></div><div class="nav"><button class="btn light" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Menu</button><button class="btn gold" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">Cart <span id="cartCount">0</span></button></div></header>
 <section class="hero"><div><h2>Sweet moments<br>begin here.</h2><p>Explore our sweets and hot snacks. Choose your favourites, add them to your cart and send your order directly to Ravi Sweets on WhatsApp.</p><button class="btn gold" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button></div><div class="seal">🍬</div></section>
 <main><div class="section-head" id="menu"><h2>Our Menu</h2><div class="filters"><button class="active" data-cat="All">All items</button><button data-cat="Sweets">Sweets</button><button data-cat="Hots">Hots</button></div></div>
-<div class="layout"><section><div class="grid" id="products"></div></section>
+<<section><div class="grid" id="products"></div></section>
 <aside class="cart" id="cart"><h3>Your Order <span class="pill">Pickup & delivery</span></h3><div id="cartItems" class="empty">Your cart is empty.</div><div class="total"><span>Total</span><span id="total">₹0</span></div>
-<div class="checkout"><label>Your name<input id="customer" placeholder="Enter your name"></label><label>Mobile number<input id="mobile" inputmode="tel" placeholder="10-digit mobile number"></label><label>Order method<select id="method"><option>Shop pickup</option><option>Home delivery</option></select></label><label id="addressLabel" style="display:none">Delivery address<textarea id="address" rows="2" placeholder="House number, street, area"></textarea></label><label>Additional note (optional)<textarea id="remarks" rows="2" placeholder="Any special instructions"></textarea></label><button class="btn green" onclick="placeOrder()">Place order on WhatsApp</button><p class="note">Your order details will open in WhatsApp addressed to Ravi Sweets. Tap <b>Send</b> in WhatsApp to submit the order. The shop will confirm availability and delivery details.</p></div></aside></div>
+<div class="checkout"><label>Your name<input id="customer" placeholder="Enter your name"></label><label>Mobile number<input id="mobile" inputmode="tel" placeholder="10-digit mobile number"></label><label>Order method<select id="method"><option>Shop pickup</option><option>Home delivery</option></select></label><label id="addressLabel" style="display:none">Delivery address<textarea id="address" rows="2" placeholder="House number, street, area"></textarea></label><label>Additional note (optional)<textarea id="remarks" rows="2" placeholder="Any special instructions"></textarea></label><button class="btn green" onclick="placeOrder()">Place order on WhatsApp</button><p class="note">Your order details will open in WhatsApp addressed to Ravi Sweets. Tap <b>Send</b> in WhatsApp to submit the order. The shop will confirm availability and delivery details.</p></div></aside>
 <section class="admin" id="admin"><h2>Admin – Product & Price Management</h2><p class="note">Add products or update prices here. Changes are saved in this browser on this device.</p><div class="adminform"><div><label>Item name</label><input id="pname" placeholder="e.g. Boondi Laddu"></div><div><label>Price (₹)</label><input id="pprice" type="number" min="0" step="0.01" placeholder="250"></div><div><label>Unit</label><input id="punit" placeholder="per kg"></div><div><label>Category</label><select id="pcat"><option>Sweets</option><option>Hots</option></select></div><button class="btn gold" onclick="saveProduct()">Save item</button></div><div id="adminList" class="adminlist"></div><div class="admin-toggle"><button class="btn outline" onclick="exportOrders()">Download order log (this device)</button> <button class="btn outline" onclick="resetDemo()">Restore sample menu</button></div></section>
 <div class="admin-toggle"><button class="btn outline" onclick="adminAccess()">Shop admin</button></div></main>
 <footer>© <span id="year"></span> Ravi Sweets · Thank you for supporting our shop ❤️<br><span class="note">Shop WhatsApp: +91 95538 22852</span></footer>
 <script>
 const SHOP='919553822852', ADMIN_PIN='2580';
 const sample=[
-{id:1,name:'Boondi Laddu',price:280,unit:'per kg',cat:'Sweets',emoji:'🟠',desc:'Traditional sweet favourite'},
+{id:1,name:'Boondi Laddu',price:280,unit:'per kg',cat:'Sweets',emoji:'🟠',image:'https://ik.imagekit.io/i8n01negy/RAVI%20Sweets/IMG_20270101_190905.png',desc:'Traditional sweet favourite'},
 {id:2,name:'Mysore Pak',price:360,unit:'per kg',cat:'Sweets',emoji:'🟨',desc:'Rich, soft and delicious'},
 {id:3,name:'Kaju Katli',price:720,unit:'per kg',cat:'Sweets',emoji:'💎',desc:'Classic cashew sweet'},
 {id:4,name:'Gulab Jamun',price:240,unit:'per kg',cat:'Sweets',emoji:'🍡',desc:'Soft syrup-soaked delight'},
