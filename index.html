@@ -65,5 +65,5 @@ function exportOrders(){let blob=new Blob([JSON.stringify(orders,null,2)],{type:
 function resetDemo(){if(confirm('Restore the sample menu? This replaces the current product list.')){products=sample.map(x=>({...x}));persist();render()}}
 document.getElementById('year').textContent=new Date().getFullYear();render();
   const originalPlaceOrder=placeOrder;
-placeOrder=function(){let count=orders.length;originalPlaceOrder();if(orders.length>count){alert('✓ Order details prepared!\n\nPlease send your order in WhatsApp.\n\nHome delivery payments will be verified by Ravi Sweets.\n\nThank you for choosing Ravi Sweets!')}}
+placeOrder=function(){let count=orders.length;originalPlaceOrder();if(orders.length>count){let box=document.getElementById('orderSuccess');if(!box){box=document.createElement('div');box.id='orderSuccess';box.style.cssText='background:#e8f5e9;color:#16834a;padding:20px;margin-top:15px;border-radius:12px;text-align:center';document.querySelector('.checkout').appendChild(box)}box.innerHTML='<h2>✓ Order Details Prepared!</h2><p>Please send your order in WhatsApp.</p><p>Home delivery payment verification is pending.</p><b>Thank you for choosing Ravi Sweets!</b>'}}
 </script></body></html>
