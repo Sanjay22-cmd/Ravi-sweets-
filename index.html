@@ -18,19 +18,44 @@ footer{text-align:center;background:var(--deep);color:#f3d9b7;padding:25px 15px;
 .layout{display:block}
 .cart{position:static;margin-top:25px}
 </style>
-</head>
+<style>
+.checkout select,.admin select{width:100%;padding:12px;border:1px solid #dfcdb8;border-radius:9px;font:inherit;background:#fff}
+.checkout label,.adminform label{display:block}.address-grid,.adminform{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.foodpic{overflow:hidden}.foodpic img{display:block;width:100%;height:135px;object-fit:cover}.weight-select{width:100%;padding:9px;margin:6px 0 12px;border:1px solid #dfcdb8;border-radius:8px;background:#fff}
+.order-ready{background:#e8f5e9;color:#17673c;padding:20px;border-radius:12px;text-align:center}.order-ready a{display:block;text-decoration:none;margin:12px auto;max-width:360px}.order-ready h2{margin-top:0}.adminline{flex-wrap:wrap}.adminline span:last-child{display:flex;gap:5px;flex-wrap:wrap}.adminline button{margin:0}.adminform .btn{align-self:end}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-actions a{text-decoration:none}.admin textarea{width:100%;min-height:100px}.admin-preview{width:100%;max-width:180px;max-height:120px;object-fit:cover;border-radius:10px}.checkout-note{margin:0}.checkout button:disabled{opacity:.45;cursor:not-allowed}.catalog-status{color:#76251f;font-weight:600}
+#deliveryDialog{border:0;border-radius:19px;width:min(440px,calc(100% - 32px));padding:24px;color:var(--ink);box-shadow:0 18px 65px #42161155}#deliveryDialog::backdrop{background:#27120fb0}#deliveryDialog h2{color:var(--wine);font:26px Georgia,serif;margin:0 0 12px}#deliveryDialog ol{padding-left:22px;line-height:1.6}#deliveryDialog .btn{width:100%;margin-top:8px}.payment-info{padding:12px;background:#fff8ed;border:1px solid #ead9c4;border-radius:10px;font-size:14px;line-height:1.5}
+</style></head>
 <body>
 <header><div class="brand"><div class="logo">R</div><div><h1>RAVI SWEETS</h1><small>Traditional taste • Made with care</small></div></div><div class="nav"><button class="btn light" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Menu</button><button class="btn gold" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">Cart <span id="cartCount">0</span></button></div></header>
 <section class="hero"><div><h2>Sweet moments<br>begin here.</h2><p>Explore our sweets and hot snacks. Choose your favourites, add them to your cart and send your order directly to Ravi Sweets on WhatsApp.</p><button class="btn gold" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button></div><div class="seal">🍬</div></section>
 <main><div class="section-head" id="menu"><h2>Our Menu</h2><div class="filters"><button class="active" data-cat="All">All items</button><button data-cat="Sweets">Sweets</button><button data-cat="Hots">Hots</button></div></div>
 <section><div class="grid" id="products"></div></section>
 <aside class="cart" id="cart"><h3>Your Order <span class="pill">Pickup & delivery</span></h3><div id="cartItems" class="empty">Your cart is empty.</div><div class="total"><span>Total</span><span id="total">₹0</span></div>
-<div class="checkout"><label>Your name<input id="customer" placeholder="Enter your name"></label><label>Mobile number<input id="mobile" inputmode="tel" placeholder="10-digit mobile number"></label><label>Order method<select id="method"><option>Shop pickup</option><option>Home delivery</option></select></label><label id="addressLabel" style="display:none">Delivery address<textarea id="address" rows="2" placeholder="House number, street, city, state, pincode"></textarea></label><div>Delivery fee: <b id="deliveryFee">₹0</b></div><label>Payment method<input id="paymentMethod" value="Cash at shop" readonly></label><div id="upiSection" style="display:none"><button class="btn gold" onclick="payUPI()">Pay via UPI</button><label>UPI transaction reference<input id="paymentRef" placeholder="Enter reference after payment"></label></div><label>Additional note (optional)<textarea id="remarks" rows="2" placeholder="Any special instructions"></textarea></label><button class="btn green" onclick="placeOrder()">Confirm Order</button><p class="note">Home delivery requires UPI payment. Payment is subject to verification by the shop owner.</p></div></aside>
-<section class="admin" id="admin"><h2>Admin – Product & Price Management</h2><p class="note">Add products or update prices here. Changes are saved in this browser on this device.</p><div class="adminform"><div><label>Item name</label><input id="pname" placeholder="e.g. Boondi Laddu"></div><div><label>Price (₹)</label><input id="pprice" type="number" min="0" step="0.01" placeholder="250"></div><div><label>Unit</label><input id="punit" placeholder="per kg"></div><div><label>Category</label><select id="pcat"><option>Sweets</option><option>Hots</option></select></div><button class="btn gold" onclick="saveProduct()">Save item</button></div><div id="adminList" class="adminlist"></div><div class="admin-toggle"><button class="btn outline" onclick="exportOrders()">Download order log (this device)</button> <button class="btn outline" onclick="resetDemo()">Restore sample menu</button></div></section>
+<div class="checkout">
+<label>Your name<input id="customer" autocomplete="name" placeholder="Enter your name"></label>
+<label>Mobile number<input id="mobile" inputmode="tel" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number"></label>
+<label>Order method<select id="method"><option>Shop pickup</option><option>Home delivery</option></select></label>
+<div id="addressLabel" style="display:none"><div class="address-grid">
+<label>House no. / Street<input id="street" autocomplete="street-address" placeholder="House no. and street"></label><label>City / Town<input id="city" autocomplete="address-level2"></label>
+<label>State<input id="state" autocomplete="address-level1"></label><label>Pincode<input id="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div></div>
+<div>Items subtotal: <b id="subtotal">₹0</b></div><div>Delivery fee: <b id="deliveryFee">₹0</b></div>
+<label>Payment method<input id="paymentMethod" value="Cash at shop" readonly></label>
+<div id="deliveryPaymentInfo" class="payment-info" style="display:none">Home delivery payment: send your order on WhatsApp first. The shop owner will send the payment QR code after checking your order. Pay only after confirming the amount and recipient. The owner will verify your payment and confirm your order.</div>
+<label>Additional note (optional)<textarea id="remarks" rows="2" placeholder="Any special instructions"></textarea></label>
+<button class="btn green" id="confirmOrder" onclick="placeOrder()">Prepare Order</button>
+<p class="note checkout-note">Home delivery: prepaid by QR code shared by the owner on WhatsApp. Shop pickup: cash at shop. The owner confirms your order.</p>
+<div id="orderSuccess" class="order-ready" hidden></div></div></aside>
+<dialog id="deliveryDialog" aria-labelledby="deliveryTitle"><h2 id="deliveryTitle">Home Delivery Payment</h2><p><b>Delivery fee: ₹150 per order.</b></p><ol><li>Complete your address and prepare your order.</li><li>Send the order to Ravi Sweets on WhatsApp.</li><li>The shop owner will send you the payment QR code.</li><li>Pay the confirmed amount and share your payment receipt in WhatsApp.</li><li>The owner will verify the payment and confirm your order.</li></ol><p class="note">Verify the recipient name and amount before paying. Do not pay before the owner confirms the order details.</p><button type="button" class="btn green" onclick="closeDeliveryDialog()">Continue</button><button type="button" class="btn outline" onclick="choosePickup()">Choose shop pickup instead</button></dialog>
+<section class="admin" id="admin"><h2>Shop admin – Menu management</h2>
+<p class="note">Changes are a draft on this device. Publish the menu file through your authenticated GitHub account to update all customers. The PIN is only a local convenience, not server authentication.</p>
+<p id="catalogStatus" class="catalog-status"></p>
+<div class="adminform"><div><label for="pname">Item name</label><input id="pname" placeholder="e.g. Kalakand"></div><div><label for="pprice">Price per kg (₹)</label><input id="pprice" type="number" min="0.01" step="0.01" placeholder="260"></div><div><label for="pcat">Category</label><select id="pcat"><option>Sweets</option><option>Hots</option></select></div><div><label for="pimage">Photo URL (optional)</label><input id="pimage" type="url" placeholder="https://…"></div><div><label for="pfile">Or choose a photo</label><input id="pfile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div><div><label for="pdesc">Description (optional)</label><input id="pdesc" placeholder="Freshly prepared"></div><button class="btn gold" id="saveItem" onclick="saveProduct()">Save item</button><button class="btn outline" onclick="clearForm()">Cancel edit</button></div>
+<div id="adminList" class="adminlist"></div><div class="admin-toggle"><h3>Publish the menu for all customers</h3><p class="note">Download products.json and upload it to the repository root in GitHub, replacing the old file if there is one. Commit to main. Only published prices and photos are shown to customers on other devices.</p><div class="admin-actions"><button class="btn gold" onclick="exportCatalog()">Download products.json</button><button class="btn outline" onclick="copyCatalog()">Copy menu JSON</button><a class="btn outline" href="https://github.com/Sanjay22-cmd/Ravi-sweets-/upload/main" target="_blank" rel="noopener">Upload on GitHub</a></div><textarea id="catalogCopy" hidden readonly aria-label="Menu JSON for copying"></textarea></div>
+<div class="admin-actions"><button class="btn outline" onclick="restorePublished()">Discard draft / reload published menu</button><button class="btn outline" onclick="exportOrders()">Download order log (this device)</button></div></section>
 <div class="admin-toggle"><button class="btn outline" onclick="adminAccess()">Shop admin</button></div></main>
 <footer>© <span id="year"></span> Ravi Sweets · Thank you for supporting our shop ❤️<br>Shop WhatsApp: +91 9966672861<br>For function and bulk orders: K. Kondam Raju - 9966672861</footer>
 <script>
-const SHOP='919966672861', ADMIN_PIN='2580', DELIVERY_FEE=150, UPI_ID='Q926494808@ybl';
+const SHOP='919966672861', ADMIN_PIN='2580', DELIVERY_FEE=150;
 const sample=[
 {id:1,name:'Boondi Laddu',price:260,unit:'per kg',cat:'Sweets',emoji:'🟠',image:'https://ik.imagekit.io/i8n01negy/RAVI%20Sweets/IMG_20270101_190905.png',desc:'Traditional sweet favourite'},
 {id:2,name:'Mysore Pak',price:360,unit:'per kg',cat:'Sweets',emoji:'🟨',desc:'Rich, soft and delicious'},
@@ -41,29 +66,99 @@ const sample=[
 {id:7,name:'Murukku',price:240,unit:'per kg',cat:'Hots',emoji:'🌀',desc:'Crispy traditional snack'},
 {id:8,name:'Kara Boondi',price:200,unit:'per kg',cat:'Hots',emoji:'🟡',desc:'Spicy crunchy snack'}
 ];
-let products=JSON.parse(localStorage.getItem('ravi_products')||'null')||sample;
-let cart={};let orders=JSON.parse(localStorage.getItem('ravi_orders')||'[]');
+const defaultImages={'boondi laddu':'https://ik.imagekit.io/i8n01negy/RAVI%20Sweets/IMG_20270101_190905.png','kalakand':'https://ik.imagekit.io/i8n01negy/RAVI%20Sweets/IMG_20270101_190914.png'};
+const $=id=>document.getElementById(id);
 const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
-function persist(){localStorage.setItem('ravi_products',JSON.stringify(products))}
-function render(){let cat=document.querySelector('.filters button.active').dataset.cat;document.getElementById('products').innerHTML=products.filter(p=>cat==='All'||p.cat===cat).map(p=>`<article class="item"><div class="foodpic">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:cover">`:p.emoji||'🍬'}</div><div class="itembody"><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.cat)}</p><div class="price">${money(p.price)} <small>/ kg</small></div><label>Choose weight <select id="weight-${p.id}"><option value="0.25">¼ kg — ${money(p.price*.25)}</option><option value="0.5">½ kg — ${money(p.price*.5)}</option><option value="0.75">¾ kg — ${money(p.price*.75)}</option><option value="1">1 kg — ${money(p.price)}</option></select></label><button class="btn gold" onclick="add(${p.id})">Add to cart</button></div></article>`).join('')||'<p>No items in this category yet.</p>';renderCart();renderAdmin()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function add(id){let s=document.getElementById('weight-'+id);let kg=Number(s.value);cart[id]=Number(((cart[id]||0)+kg).toFixed(2));renderCart()}
-function change(id,d){cart[id]=Number(((cart[id]||0)+d*.25).toFixed(2));if(cart[id]<=0)delete cart[id];renderCart()}
-function renderCart(){let ids=Object.keys(cart);document.getElementById('cartCount').textContent=ids.length;document.getElementById('cartItems').className=ids.length?'':'empty';document.getElementById('cartItems').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return '';let kg=cart[id],sub=p.price*kg;return `<div class="cartrow"><div><b>${esc(p.name)}</b><br><small>${money(p.price)} per kg · ${kg} kg</small></div><div class="qty"><button onclick="change(${id},-1)">−</button>${kg} kg<button onclick="change(${id},1)">+</button></div><b>${money(sub)}</b></div>`}).join(''):'Your cart is empty.';updatePayment()}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}}
+function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+function safeImage(s){return typeof s==='string'&&(/^(https:\/\/)/i.test(s)||/^data:image\/(jpeg|png|webp|avif);base64,[a-z0-9+/=]+$/i.test(s))?s:''}
+function normalize(list){
+ if(!Array.isArray(list))return null;
+ let ids=new Set();
+ return list.filter(p=>p&&Number.isSafeInteger(Number(p.id))&&Number(p.id)>0&&typeof p.name==='string'&&p.name.trim()&&Number.isFinite(Number(p.price))&&Number(p.price)>0&&['Sweets','Hots'].includes(p.cat)).filter(p=>{let id=Number(p.id);if(ids.has(id))return false;ids.add(id);return true}).map(p=>({id:Number(p.id),name:p.name.trim().slice(0,100),price:Math.round(Number(p.price)*100)/100,unit:'per kg',cat:p.cat,emoji:p.cat==='Sweets'?'🍬':'🥨',desc:String(p.desc||p.cat).slice(0,250),image:safeImage(p.image)||defaultImages[p.name.trim().toLowerCase()]||''}));
+}
+let published=normalize(sample),products=published.map(p=>({...p})),draft=null,adminOpen=false,editId=null,loading=true,cart={},orders=read('ravi_orders',[]),prepared=null;
+if(!Array.isArray(orders))orders=[];
+function clearPrepared(){prepared=null;$('orderSuccess').hidden=true;$('orderSuccess').replaceChildren()}
+function invalidatePayment(){clearPrepared()}
+function subtotal(){return Math.round(Object.keys(cart).reduce((sum,id)=>{let p=products.find(x=>x.id==id);return sum+(p?p.price*cart[id]:0)},0)*100)/100}
+function homeDelivery(){return $('method').value==='Home delivery'}
+function deliveryFee(){return homeDelivery()&&Object.keys(cart).length?DELIVERY_FEE:0}
+function orderTotal(){return Math.round((subtotal()+deliveryFee())*100)/100}
+
+function render(){
+ let cat=document.querySelector('.filters button.active').dataset.cat;
+ $('products').innerHTML=products.filter(p=>cat==='All'||p.cat===cat).map(p=>'<article class="item"><div class="foodpic"><span>'+esc(p.emoji)+'</span></div><div class="itembody"><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+'</p><div class="price">'+money(p.price)+' <small>/ kg</small></div><label>Choose weight <select class="weight-select" id="weight-'+p.id+'">'+[.25,.5,.75,1].map((kg,i)=>'<option value="'+kg+'">'+['¼ kg','½ kg','¾ kg','1 kg'][i]+' — '+money(p.price*kg)+'</option>').join('')+'</select></label><button class="btn gold" onclick="add('+p.id+')">Add to cart</button></div></article>').join('')||'<p>No items in this category yet.</p>';
+ let visible=products.filter(p=>cat==='All'||p.cat===cat);
+ $('products').querySelectorAll('.foodpic').forEach((box,i)=>{let p=visible[i];if(!p.image)return;let img=document.createElement('img');img.alt=p.name;img.loading='lazy';img.onerror=()=>{box.replaceChildren(document.createTextNode(p.emoji))};img.src=p.image;box.replaceChildren(img)});
+ renderCart();if(adminOpen)renderAdmin()
+}
+function add(id){if(adminOpen)return alert('Close shop admin to place an order from the published menu.');let kg=Number($('weight-'+id).value);if(![.25,.5,.75,1].includes(kg))return;invalidatePayment();cart[id]=Number(((cart[id]||0)+kg).toFixed(2));renderCart()}
+function change(id,d){invalidatePayment();cart[id]=Number(((cart[id]||0)+d*.25).toFixed(2));if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+ let ids=Object.keys(cart).filter(id=>products.some(p=>p.id==id));
+ $('cartCount').textContent=ids.length;$('cartItems').className=ids.length?'':'empty';
+ $('cartItems').innerHTML=ids.map(id=>{let p=products.find(x=>x.id==id),kg=cart[id];return '<div class="cartrow"><div><b>'+esc(p.name)+'</b><br><small>'+money(p.price)+' per kg · '+kg+' kg</small></div><div class="qty"><button onclick="change('+id+',-1)">−</button>'+kg+' kg<button onclick="change('+id+',1)">+</button></div><b>'+money(p.price*kg)+'</b></div>'}).join('')||'Your cart is empty.';
+ updatePayment()
+}
+function updatePayment(){
+ let home=homeDelivery();
+ $('addressLabel').style.display=home?'block':'none';$('deliveryPaymentInfo').style.display=home?'block':'none';
+ $('subtotal').textContent=money(subtotal());$('deliveryFee').textContent=money(deliveryFee());$('paymentMethod').value=home?'QR code via WhatsApp':'Cash at shop';$('total').textContent=money(orderTotal());
+ $('confirmOrder').disabled=loading||adminOpen||!Object.keys(cart).length
+}
+function customerDetails(){
+ let name=$('customer').value.trim(),mobile=$('mobile').value.trim(),street=$('street').value.trim(),city=$('city').value.trim(),state=$('state').value.trim(),pin=$('pincode').value.trim();
+ if(!name||!/^[6-9]\d{9}$/.test(mobile)){alert('Enter your name and a valid 10-digit Indian mobile number.');return null}
+ if(homeDelivery()&&(!street||!city||!state||!/^[1-9]\d{5}$/.test(pin))){alert('Enter street, city, state and a valid 6-digit pincode.');return null}
+ return {name,mobile,address:homeDelivery()?[street,city,state,pin].join(', '):'',method:$('method').value}
+}
+function showDeliveryDialog(){let d=$('deliveryDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal()}else alert('Home delivery: send your order on WhatsApp. The owner will send the payment QR code, verify your payment and confirm your order. Delivery fee: ₹150.')}
+function closeDeliveryDialog(){let d=$('deliveryDialog');if(d.open)d.close()}
+function choosePickup(){closeDeliveryDialog();$('method').value='Shop pickup';clearPrepared();updatePayment()}
+function placeOrder(){
+ if(adminOpen||loading||!Object.keys(cart).length)return;
+ let details=customerDetails();if(!details)return;
+ let home=homeDelivery(),note=$('remarks').value.trim();
+ clearPrepared();
+ let id='RS'+Date.now(),fee=deliveryFee(),total=orderTotal(),lines=Object.keys(cart).map(id=>{let p=products.find(x=>x.id==id);return p.name+' - '+cart[id]+' kg = '+money(p.price*cart[id])});
+ let msg=['*NEW ORDER - RAVI SWEETS*','Order ID: '+id,'Customer: '+details.name,'Mobile: '+details.mobile,'Order method: '+details.method,home?'Address: '+details.address:'Shop pickup',...lines,'Items subtotal: '+money(subtotal()),'Delivery fee: '+money(fee),'Total: '+money(total),'Payment: '+(home?'UPI QR requested via WhatsApp':'Cash at shop'),'Payment status: '+(home?'Unpaid - awaiting shop QR code and verification':'Pay at shop'),home?'Please confirm the order amount and share the shop payment QR code.':'',note?'Note: '+note:''].filter(Boolean).join('\n');
+ let box=$('orderSuccess');box.hidden=false;box.innerHTML='<h2>✓ Order Details Prepared!</h2><p>Order '+esc(id)+'</p><h3>'+money(total)+'</h3><p>'+ (home?'Payment pending. Send this order to the owner, receive the shop QR code, pay the confirmed amount and wait for the owner to confirm your order.':'Pay at the shop when collecting your order.')+'</p><p>Send your order in WhatsApp to request confirmation.</p><a class="btn green" id="sendOrder" target="_blank" rel="noopener">Send Order on WhatsApp</a><p>Thank you for choosing Ravi Sweets!</p>';
+ $('sendOrder').href='https://wa.me/'+SHOP+'?text='+encodeURIComponent(msg);
+ prepared={id,date:new Date().toISOString(),method:details.method,total,fee,items:lines,status:home?'Order prepared; awaiting QR and owner payment verification':'Order prepared; cash at shop'};
+ $('sendOrder').addEventListener('click',()=>{if(!orders.some(o=>o.id===id)){orders.push(prepared);write('ravi_orders',orders)}});
+ box.scrollIntoView({behavior:'smooth',block:'center'})
+}
+function clearForm(){editId=null;['pname','pprice','pimage','pfile','pdesc'].forEach(k=>$(k).value='');$('pcat').value='Sweets';$('saveItem').textContent='Save item'}
+function adminAccess(){
+ if(adminOpen){adminOpen=false;$('admin').style.display='none';products=published.map(p=>({...p}));cart={};invalidatePayment();render();return}
+ let pin=prompt('Enter shop admin PIN:');if(pin===null)return;if(pin!==ADMIN_PIN)return alert('Incorrect PIN.');
+ adminOpen=true;draft=normalize(read('ravi_menu_draft',null))||normalize(read('ravi_products',null))||published.map(p=>({...p}));products=draft;cart={};invalidatePayment();$('admin').style.display='block';render();$('admin').scrollIntoView({behavior:'smooth'})
+}
+function persistDraft(){draft=products;let ok=write('ravi_menu_draft',draft);$('catalogStatus').textContent=ok?'Draft saved on this device. Publish to update customers.':'Browser storage is full; export the draft before leaving.'}
+function imageFromFile(file){
+ return new Promise((resolve,reject)=>{if(!file||!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>20*1024*1024)return reject(new Error('Choose a JPEG, PNG, WebP or AVIF image under 20 MB.'));let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);try{let scale=Math.min(1,700/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.78))}catch(e){reject(e)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read photo.'))};img.src=url})
+}
+async function saveProduct(){if(!adminOpen)return;let name=$('pname').value.trim(),price=Number($('pprice').value),cat=$('pcat').value,desc=$('pdesc').value.trim(),existing=products.find(p=>p.id===editId),url=$('pimage').value.trim(),file=$('pfile').files[0];
+ if(!name||!Number.isFinite(price)||price<=0)return alert('Enter the item name and valid price per kg.');
+ if(url&&!safeImage(url))return alert('Use an HTTPS image URL.');
+ let image=url||existing?.image||defaultImages[name.toLowerCase()]||'';
+ $('saveItem').disabled=true;try{if(file)image=await imageFromFile(file);let p={id:existing?.id||Date.now(),name,price:Math.round(price*100)/100,unit:'per kg',cat,emoji:cat==='Sweets'?'🍬':'🥨',desc:desc||cat,image};products=existing?products.map(x=>x.id===existing.id?p:x):[...products,p];persistDraft();clearForm();render()}catch(e){alert(e.message)}finally{$('saveItem').disabled=false}
+}
+function renderAdmin(){if(!adminOpen)return;$('adminList').innerHTML=products.map(p=>'<div class="adminline"><span><b>'+esc(p.name)+'</b> · '+money(p.price)+' / kg <span class="pill">'+esc(p.cat)+'</span></span><span><button class="btn outline" onclick="editProduct('+p.id+')">Edit price / photo</button><button class="btn outline" onclick="deleteProduct('+p.id+')">Delete</button></span></div>').join('')}
+function editProduct(id){if(!adminOpen)return;let p=products.find(x=>x.id===id);if(!p)return;editId=id;$('pname').value=p.name;$('pprice').value=p.price;$('pcat').value=p.cat;$('pdesc').value=p.desc;$('pimage').value=p.image.startsWith('https://')?p.image:'';$('pfile').value='';$('saveItem').textContent='Update item';$('pname').scrollIntoView({behavior:'smooth',block:'center'})}
+function deleteProduct(id){if(!adminOpen||!confirm('Delete this item from your draft?'))return;products=products.filter(p=>p.id!==id);persistDraft();clearForm();render()}
+function download(name,data){let url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function exportCatalog(){if(adminOpen)download('products.json',products)}
+async function copyCatalog(){if(!adminOpen)return;let value=JSON.stringify(products,null,2);try{await navigator.clipboard.writeText(value);alert('Menu copied. Paste it into products.json in GitHub.')}catch{$('catalogCopy').hidden=false;$('catalogCopy').value=value;$('catalogCopy').select()}}
+function exportOrders(){if(adminOpen)download('ravi-sweets-orders.json',orders)}
+function restorePublished(){if(!adminOpen||!confirm('Discard this device’s unpublished draft?'))return;products=published.map(p=>({...p}));persistDraft();clearForm();render()}
 document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelector('.filters .active').classList.remove('active');b.classList.add('active');render()});
-function orderTotal(){return Object.keys(cart).reduce((sum,id)=>{let p=products.find(x=>x.id==id);return sum+(p?p.price*cart[id]:0)},0)+(document.getElementById('method').value==='Home delivery'?DELIVERY_FEE:0)}
-function updatePayment(){let home=document.getElementById('method').value==='Home delivery';document.getElementById('addressLabel').style.display=home?'block':'none';document.getElementById('upiSection').style.display=home?'block':'none';document.getElementById('deliveryFee').textContent=money(home?DELIVERY_FEE:0);document.getElementById('paymentMethod').value=home?'UPI only':'Cash at shop';document.getElementById('total').textContent=money(orderTotal())}
-document.getElementById('method').onchange=updatePayment;
-function payUPI(){if(!Object.keys(cart).length)return alert('Please add items to cart');if(document.getElementById('method').value!=='Home delivery')return;let amount=orderTotal().toFixed(2);window.location.href='upi://pay?pa='+encodeURIComponent(UPI_ID)+'&pn='+encodeURIComponent('Ravi Sweets')+'&am='+amount+'&cu=INR'}
-function placeOrder(){let ids=Object.keys(cart);if(!ids.length)return alert('Please add items to cart');let name=document.getElementById('customer').value.trim(),mobile=document.getElementById('mobile').value.trim(),method=document.getElementById('method').value,address=document.getElementById('address').value.trim(),home=method==='Home delivery',ref=document.getElementById('paymentRef').value.trim();if(!name||!/^[6-9]\d{9}$/.test(mobile))return alert('Enter name and valid mobile number');if(home&&!address)return alert('Enter delivery address');if(home&&!ref)return alert('Enter UPI transaction reference after payment');let total=orderTotal(),fee=home?DELIVERY_FEE:0,orderId='RS'+Date.now(),lines=ids.map(id=>{let p=products.find(x=>x.id==id);return p.name+' - '+cart[id]+' kg = '+money(p.price*cart[id])});let msg=['*NEW ORDER - RAVI SWEETS*','Order ID: '+orderId,'Customer: '+name,'Mobile: '+mobile,'Order method: '+method,home?'Address: '+address:'Shop pickup',...lines,'Delivery fee: '+money(fee),'Total: '+money(total),'Payment: '+(home?'UPI':'Cash at shop'),'Payment status: '+(home?'Customer reported paid - verification pending':'Pay at shop'),home?'UPI reference: '+ref:'','Note: '+document.getElementById('remarks').value].filter(Boolean).join('\n');orders.push({id:orderId,date:new Date().toLocaleString('en-IN'),name,mobile,method,address,total,fee,paymentRef:home?ref:'',items:lines,status:'Order prepared'});localStorage.setItem('ravi_orders',JSON.stringify(orders));window.open('https://wa.me/'+SHOP+'?text='+encodeURIComponent(msg),'_blank')}
-function adminAccess(){let pin=prompt('Enter shop admin PIN:');if(pin===ADMIN_PIN){document.getElementById('admin').style.display='block';document.getElementById('admin').scrollIntoView({behavior:'smooth'});renderAdmin()}else if(pin!==null)alert('Incorrect PIN.')}
-function saveProduct(){let name=document.getElementById('pname').value.trim(),price=Number(document.getElementById('pprice').value),unit=document.getElementById('punit').value.trim()||'item',cat=document.getElementById('pcat').value;if(!name||!Number.isFinite(price)||price<0)return alert('Enter a valid item name and price.');products.push({id:Date.now(),name,price,unit,cat,emoji:cat==='Sweets'?'🍬':'🥨',desc:cat});persist();document.getElementById('pname').value='';document.getElementById('pprice').value='';document.getElementById('punit').value='';render()}
-function renderAdmin(){let el=document.getElementById('adminList');if(!el)return;el.innerHTML=products.map(p=>`<div class="adminline"><span><b>${esc(p.name)}</b> · ${money(p.price)} / ${esc(p.unit)} <span class="pill">${p.cat}</span></span><span><button class="btn outline" onclick="editPrice(${p.id})">Edit</button><button class="btn outline" onclick="deleteProduct(${p.id})">Delete</button></span></div>`).join('')}
-function editPrice(id){let p=products.find(x=>x.id===id),v=prompt('New price for '+p.name,p.price);if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<0)return alert('Invalid price');p.price=n;persist();render()}
-function deleteProduct(id){if(confirm('Delete this item?')){products=products.filter(p=>p.id!==id);persist();delete cart[id];render()}}
-function exportOrders(){let blob=new Blob([JSON.stringify(orders,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ravi-sweets-orders.json';a.click();URL.revokeObjectURL(a.href)}
-function resetDemo(){if(confirm('Restore the sample menu? This replaces the current product list.')){products=sample.map(x=>({...x}));persist();render()}}
-document.getElementById('year').textContent=new Date().getFullYear();render();
-  const originalPlaceOrder=placeOrder;
-placeOrder=function(){let count=orders.length;let oldOpen=window.open;let orderUrl='';try{window.open=function(url){orderUrl=url};originalPlaceOrder()}finally{window.open=oldOpen}if(orders.length>count&&orderUrl){let box=document.getElementById('orderSuccess');if(!box){box=document.createElement('div');box.id='orderSuccess';document.querySelector('.checkout').appendChild(box)}box.style.cssText='background:#e8f5e9;color:#16834a;padding:20px;margin-top:15px;border-radius:12px;text-align:center';box.innerHTML='<h2>✓ Order Details Prepared!</h2><p>Your order is ready to send.</p><p>Home delivery payments require owner verification.</p><button id="sendOrder" class="btn green">Send Order on WhatsApp</button><p>Thank you for choosing Ravi Sweets!</p>';document.getElementById('sendOrder').onclick=function(){window.location.href=orderUrl};box.scrollIntoView({behavior:'smooth'})}}
+$('method').onchange=()=>{invalidatePayment();updatePayment();if(homeDelivery())showDeliveryDialog()};
+['customer','mobile','street','city','state','pincode','remarks'].forEach(id=>$(id).addEventListener('input',clearPrepared));
+$('year').textContent=new Date().getFullYear();
+document.querySelector('.admin-toggle>button[onclick="adminAccess()"]').textContent='Shop admin / Exit admin';
+(async()=>{try{let res=await fetch('./products.json',{cache:'no-store'});if(res.ok){let list=normalize(await res.json());if(list)published=list}}catch{}finally{loading=false;if(!adminOpen)products=published.map(p=>({...p}));render()}})();
 </script></body></html>
+
