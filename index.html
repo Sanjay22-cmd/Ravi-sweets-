@@ -27,17 +27,24 @@ footer{text-align:center;background:var(--deep);color:#f3d9b7;padding:25px 15px;
 </style></head>
 <body>
 <header><div class="brand"><div class="logo">R</div><div><h1>RAVI SWEETS</h1><small>Traditional taste • Made with care</small></div></div><div class="nav"><button class="btn light" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Menu</button><button class="btn gold" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">Cart <span id="cartCount">0</span></button></div></header>
-<section class="hero"><div><h2>Sweet moments<br>begin here.</h2><p>Explore our sweets and hot snacks. Choose your favourites, add them to your cart and send your order directly to Ravi Sweets on WhatsApp.</p><button class="btn gold" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button></div><div class="seal">🍬</div></section>
+<section class="hero"><div><h2>Sweet moments<br>begin here.</h2><p>Explore our sweets and hot snacks. Choose your favourites, add them to your cart and send your order directly to Ravi Sweets on WhatsApp.</p><p><b>Free home delivery within 6 km of our Tenali shop.</b> Beyond 6 km: ₹150 per order.</p><button class="btn gold" onclick="document.querySelector('#menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button></div><div class="seal">🍬</div></section>
 <main><div class="section-head" id="menu"><h2>Our Menu</h2><div class="filters"><button class="active" data-cat="All">All items</button><button data-cat="Sweets">Sweets</button><button data-cat="Hots">Hots</button></div></div>
 <section><p id="menuStatus" class="note" role="status">Connecting to the live menu…</p><div class="grid" id="products"></div></section>
-<aside class="cart" id="cart"><h3>Your Order <span class="pill">Pickup & delivery</span></h3><div id="cartItems" class="empty">Your cart is empty.</div><div class="total"><span>Total</span><span id="total">₹0</span></div>
+<aside class="cart" id="cart"><h3>Your Order <span class="pill">Pickup & delivery</span></h3><div id="cartItems" class="empty">Your cart is empty.</div><div class="total"><span id="totalLabel">Total</span><span id="total">₹0</span></div>
 <div class="checkout">
 <label>Your name<input id="customer" autocomplete="name" placeholder="Enter your name"></label>
 <label>Mobile number<input id="mobile" inputmode="tel" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number"></label>
 <label>Order method<select id="method"><option>Shop pickup</option><option>Home delivery</option></select></label>
 <div id="addressLabel" style="display:none"><div class="address-grid">
 <label>House no. / Street<input id="street" autocomplete="street-address" placeholder="House no. and street"></label><label>City / Town<input id="city" autocomplete="address-level2"></label>
-<label>State<input id="state" autocomplete="address-level1"></label><label>Pincode<input id="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div></div>
+<label>State<input id="state" autocomplete="address-level1"></label><label>Pincode<input id="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code"></label></div>
+<div class="payment-info" id="deliveryDistanceInfo" style="margin-top:10px">
+<b>Free home delivery within 6 km</b>
+<p class="note" style="margin:6px 0 10px">Fill in your delivery address first. If you are currently at that address, check your distance to our Tenali shop. The estimate uses straight-line distance.</p>
+<button type="button" id="checkDistance" class="btn outline" style="width:100%" onclick="checkDeliveryDistance()">Check my delivery distance</button>
+<p class="note" id="distanceStatus" role="status" aria-live="polite" style="margin:8px 0 0">Location not checked. The owner will confirm your delivery fee.</p>
+<p class="note" style="margin:6px 0 0">If you choose to check, your distance and a map link to your location will be included in the WhatsApp order. Your GPS location is not saved to the shop database. You can skip this check and ask the owner to confirm.</p>
+</div></div>
 <div>Items subtotal: <b id="subtotal">₹0</b></div><div>Delivery fee: <b id="deliveryFee">₹0</b></div>
 <label>Payment method<input id="paymentMethod" value="Cash at shop" readonly></label>
 <div id="deliveryPaymentInfo" class="payment-info" style="display:none">Home delivery payment: send your order on WhatsApp first. The shop owner will send the payment QR code after checking your order. Pay only after confirming the amount and recipient. The owner will verify your payment and confirm your order.</div>
@@ -45,7 +52,7 @@ footer{text-align:center;background:var(--deep);color:#f3d9b7;padding:25px 15px;
 <button class="btn green" id="confirmOrder" onclick="placeOrder()">Prepare Order</button>
 <p class="note checkout-note">Home delivery: prepaid by QR code shared by the owner on WhatsApp. Shop pickup: cash at shop. The owner confirms your order.</p>
 <div id="orderSuccess" class="order-ready" hidden></div></div></aside>
-<dialog id="deliveryDialog" aria-labelledby="deliveryTitle"><h2 id="deliveryTitle">Home Delivery Payment</h2><p><b>Delivery fee: ₹150 per order.</b></p><ol><li>Complete your address and prepare your order.</li><li>Send the order to Ravi Sweets on WhatsApp.</li><li>The shop owner will send you the payment QR code.</li><li>Pay the confirmed amount and share your payment receipt in WhatsApp.</li><li>The owner will verify the payment and confirm your order.</li></ol><p class="note">Verify the recipient name and amount before paying. Do not pay before the owner confirms the order details.</p><button type="button" class="btn green" onclick="closeDeliveryDialog()">Continue</button><button type="button" class="btn outline" onclick="choosePickup()">Choose shop pickup instead</button></dialog>
+<dialog id="deliveryDialog" aria-labelledby="deliveryTitle"><h2 id="deliveryTitle">Home Delivery Payment</h2><p><b>Free delivery within 6 km of our Tenali shop. Beyond 6 km: ₹150 per order.</b></p><p class="note">Check your delivery distance after entering your address, or ask the owner to confirm the charge on WhatsApp.</p><ol><li>Complete your address and prepare your order.</li><li>Send the order to Ravi Sweets on WhatsApp.</li><li>The shop owner will send you the payment QR code.</li><li>Pay the confirmed amount and share your payment receipt in WhatsApp.</li><li>The owner will verify the payment and confirm your order.</li></ol><p class="note">Verify the recipient name and amount before paying. Do not pay before the owner confirms the order details.</p><button type="button" class="btn green" onclick="closeDeliveryDialog()">Continue</button><button type="button" class="btn outline" onclick="choosePickup()">Choose shop pickup instead</button></dialog>
 <section class="admin" id="admin"><h2>Shop admin – Menu management</h2>
 <p class="note">Signed in securely with Google. Save or update an item to publish it for all customers. Photos from your gallery are compressed automatically.</p>
 <p id="catalogStatus" class="catalog-status" role="status" aria-live="polite"></p>
@@ -53,9 +60,12 @@ footer{text-align:center;background:var(--deep);color:#f3d9b7;padding:25px 15px;
 <div id="adminList" class="adminlist"></div>
 <div class="admin-actions"><button class="btn outline" onclick="exportCatalog()">Export menu backup</button><button class="btn outline" onclick="exportOrders()">Download order log (this device)</button></div></section>
 <div class="admin-toggle"><button class="btn outline" id="adminButton" onclick="adminAccess()" disabled>Shop admin · Google sign-in</button><p id="authStatus" class="note" role="status"></p></div></main>
-<footer>© <span id="year"></span> Ravi Sweets · Thank you for supporting our shop ❤️<br>Shop WhatsApp: +91 9966672861<br>For function and bulk orders: K. Kondam Raju - 9966672861</footer>
+<footer>© <span id="year"></span> Ravi Sweets · Thank you for supporting our shop ❤️<br>Opposite Leha Bags, Uppu Bazar Road, Tenali, Andhra Pradesh<br>Shop WhatsApp: +91 9966672861<br>For function and bulk orders: K. Kondam Raju - 9966672861</footer>
 <script>
-const SHOP='919966672861', DELIVERY_FEE=150;
+const SHOP='919966672861', DELIVERY_FEE=150, FREE_RADIUS_KM=6;
+// Approximate shop point: opposite Leha Bags, Uppu Bazar Road, Tenali.
+const SHOP_POINT={lat:16.2352659,lng:80.6497311};
+let deliveryLocation=null,locationRequest=0,checkingLocation=false,locationMessage='';
 const sample=[
 {id:1,name:'Boondi Laddu',price:260,unit:'per kg',cat:'Sweets',emoji:'🟠',image:'https://ik.imagekit.io/i8n01negy/RAVI%20Sweets/IMG_20270101_190905.png',desc:'Traditional sweet favourite'},
 {id:2,name:'Mysore Pak',price:360,unit:'per kg',cat:'Sweets',emoji:'🟨',desc:'Rich, soft and delicious'},
@@ -84,7 +94,37 @@ function clearPrepared(){prepared=null;$('orderSuccess').hidden=true;$('orderSuc
 function invalidatePayment(){clearPrepared()}
 function subtotal(){return Math.round(Object.keys(cart).reduce((sum,id)=>{let p=products.find(x=>x.id==id);return sum+(p?p.price*cart[id]:0)},0)*100)/100}
 function homeDelivery(){return $('method').value==='Home delivery'}
-function deliveryFee(){return homeDelivery()&&Object.keys(cart).length?DELIVERY_FEE:0}
+function distanceKm(lat,lng){
+ const rad=Math.PI/180;
+ const a=Math.sin((lat-SHOP_POINT.lat)*rad/2)**2+Math.cos(SHOP_POINT.lat*rad)*Math.cos(lat*rad)*Math.sin((lng-SHOP_POINT.lng)*rad/2)**2;
+ return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a))));
+}
+function deliveryFee(){return homeDelivery()&&Object.keys(cart).length?(deliveryLocation&&deliveryLocation.km<=FREE_RADIUS_KM?0:DELIVERY_FEE):0}
+function resetDeliveryLocation(message=''){locationRequest++;deliveryLocation=null;checkingLocation=false;locationMessage=message;clearPrepared()}
+function deliveryStatus(){
+ if(locationMessage)return locationMessage;
+ if(checkingLocation)return 'Checking your location…';
+ if(!deliveryLocation)return 'Location not checked. ₹150 is provisional; the owner will confirm if free delivery applies.';
+ let km=deliveryLocation.km;
+ return 'Approx. '+km.toFixed(2)+' km from the shop (straight-line). '+(km<=FREE_RADIUS_KM?'Free delivery estimate.':'₹150 delivery estimate.')+' The owner confirms the final fee.';
+}
+function checkDeliveryDistance(){
+ if(!homeDelivery()||checkingLocation)return;
+ if(!['street','city','state','pincode'].every(id=>$(id).value.trim())){
+  resetDeliveryLocation('Please enter your full delivery address before checking your distance.');updatePayment();return;
+ }
+ resetDeliveryLocation();
+ if(!navigator.geolocation){locationMessage='Location is unavailable. The owner will confirm the delivery fee on WhatsApp.';updatePayment();return}
+ checkingLocation=true;let request=locationRequest;updatePayment();
+ const fail=()=>{if(request!==locationRequest)return;checkingLocation=false;deliveryLocation=null;locationMessage='Could not check your location. ₹150 is provisional; the owner will confirm your fee. You can retry or continue.';clearPrepared();updatePayment()};
+ try{navigator.geolocation.getCurrentPosition(pos=>{
+  if(request!==locationRequest||!homeDelivery())return;
+  const {latitude,longitude,accuracy}=pos.coords;
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180||!Number.isFinite(accuracy)||accuracy>1000){fail();return}
+  deliveryLocation={lat:latitude,lng:longitude,km:distanceKm(latitude,longitude)};
+  checkingLocation=false;locationMessage='';clearPrepared();updatePayment();
+ },fail,{enableHighAccuracy:true,timeout:15000,maximumAge:0})}catch(e){fail()}
+}
 function orderTotal(){return Math.round((subtotal()+deliveryFee())*100)/100}
 
 function render(){
@@ -105,8 +145,12 @@ function renderCart(){
 function updatePayment(){
  let home=homeDelivery();
  $('addressLabel').style.display=home?'block':'none';$('deliveryPaymentInfo').style.display=home?'block':'none';
- $('subtotal').textContent=money(subtotal());$('deliveryFee').textContent=money(deliveryFee());$('paymentMethod').value=home?'QR code via WhatsApp':'Cash at shop';$('total').textContent=money(orderTotal());
- $('confirmOrder').disabled=loading||adminOpen||!Object.keys(cart).length
+ $('subtotal').textContent=money(subtotal());
+ $('deliveryFee').textContent=money(deliveryFee())+(home&&Object.keys(cart).length?(deliveryLocation?(deliveryFee()===0?' (free estimate)':' (estimate)'):' (provisional)'):'');
+ $('totalLabel').textContent=home?'Estimated total':'Total';
+ $('distanceStatus').textContent=deliveryStatus();$('checkDistance').disabled=checkingLocation;
+ $('paymentMethod').value=home?'QR code via WhatsApp':'Cash at shop';$('total').textContent=money(orderTotal());
+ $('confirmOrder').disabled=loading||adminOpen||checkingLocation||!Object.keys(cart).length
 }
 function customerDetails(){
  let name=$('customer').value.trim(),mobile=$('mobile').value.trim(),street=$('street').value.trim(),city=$('city').value.trim(),state=$('state').value.trim(),pin=$('pincode').value.trim();
@@ -114,17 +158,19 @@ function customerDetails(){
  if(homeDelivery()&&(!street||!city||!state||!/^[1-9]\d{5}$/.test(pin))){alert('Enter street, city, state and a valid 6-digit pincode.');return null}
  return {name,mobile,address:homeDelivery()?[street,city,state,pin].join(', '):'',method:$('method').value}
 }
-function showDeliveryDialog(){let d=$('deliveryDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal()}else alert('Home delivery: send your order on WhatsApp. The owner will send the payment QR code, verify your payment and confirm your order. Delivery fee: ₹150.')}
+function showDeliveryDialog(){let d=$('deliveryDialog');if(typeof d.showModal==='function'){if(!d.open)d.showModal()}else alert('Home delivery: send your order on WhatsApp. The owner will send the payment QR code, verify your payment and confirm your order. Free delivery within 6 km of our Tenali shop; ₹150 beyond 6 km. The owner confirms the final amount.')}
 function closeDeliveryDialog(){let d=$('deliveryDialog');if(d.open)d.close()}
-function choosePickup(){closeDeliveryDialog();$('method').value='Shop pickup';clearPrepared();updatePayment()}
+function choosePickup(){closeDeliveryDialog();$('method').value='Shop pickup';resetDeliveryLocation();updatePayment()}
 function placeOrder(){
- if(adminOpen||loading||!Object.keys(cart).length)return;
+ if(adminOpen||loading||checkingLocation||!Object.keys(cart).length)return;
  let details=customerDetails();if(!details)return;
  let home=homeDelivery(),note=$('remarks').value.trim();
  clearPrepared();
  let id='RS'+Date.now(),fee=deliveryFee(),total=orderTotal(),lines=Object.keys(cart).map(id=>{let p=products.find(x=>x.id==id);return p.name+' - '+cart[id]+' kg = '+money(p.price*cart[id])});
- let msg=['*NEW ORDER - RAVI SWEETS*','Order ID: '+id,'Customer: '+details.name,'Mobile: '+details.mobile,'Order method: '+details.method,home?'Address: '+details.address:'Shop pickup',...lines,'Items subtotal: '+money(subtotal()),'Delivery fee: '+money(fee),'Total: '+money(total),'Payment: '+(home?'UPI QR requested via WhatsApp':'Cash at shop'),'Payment status: '+(home?'Unpaid - awaiting shop QR code and verification':'Pay at shop'),home?'Please confirm the order amount and share the shop payment QR code.':'',note?'Note: '+note:''].filter(Boolean).join('\n');
- let box=$('orderSuccess');box.hidden=false;box.innerHTML='<h2>✓ Order Details Prepared!</h2><p>Order '+esc(id)+'</p><h3>'+money(total)+'</h3><p>'+ (home?'Payment pending. Send this order to the owner, receive the shop QR code, pay the confirmed amount and wait for the owner to confirm your order.':'Pay at the shop when collecting your order.')+'</p><p>Send your order in WhatsApp to request confirmation.</p><a class="btn green" id="sendOrder" target="_blank" rel="noopener">Send Order on WhatsApp</a><p>Thank you for choosing Ravi Sweets!</p>';
+ let msg=['*NEW ORDER - RAVI SWEETS*','Order ID: '+id,'Customer: '+details.name,'Mobile: '+details.mobile,'Order method: '+details.method,home?'Address: '+details.address:'Shop pickup',
+ home?(deliveryLocation?'Approx. distance: '+deliveryLocation.km.toFixed(2)+' km (straight-line); delivery location: https://maps.google.com/?q='+deliveryLocation.lat.toFixed(6)+','+deliveryLocation.lng.toFixed(6):'Distance not checked - please confirm free delivery eligibility.'):'',
+ ...lines,'Items subtotal: '+money(subtotal()),'Delivery fee: '+money(fee)+(home?(deliveryLocation?' (estimate)':' (provisional)'):''),(home?'Estimated total: ':'Total: ')+money(total),'Payment: '+(home?'UPI QR requested via WhatsApp':'Cash at shop'),'Payment status: '+(home?'Unpaid - awaiting shop QR code and verification':'Pay at shop'),home?'Please verify delivery distance and fee, confirm the final order amount, and share the shop payment QR code.':'',note?'Note: '+note:''].filter(Boolean).join('\n');
+ let box=$('orderSuccess');box.hidden=false;box.innerHTML='<h2>✓ Order Details Prepared!</h2><p>Order '+esc(id)+'</p><h3>'+(home?'Estimated total: ':'')+money(total)+'</h3><p>'+ (home?'Payment pending. The owner will verify your delivery fee and final amount, then share the shop QR code. Pay only the confirmed amount and wait for order confirmation.':'Pay at the shop when collecting your order.')+'</p><p>Send your order in WhatsApp to request confirmation.</p><a class="btn green" id="sendOrder" target="_blank" rel="noopener">Send Order on WhatsApp</a><p>Thank you for choosing Ravi Sweets!</p>';
  $('sendOrder').href='https://wa.me/'+SHOP+'?text='+encodeURIComponent(msg);
  prepared={id,date:new Date().toISOString(),method:details.method,total,fee,items:lines,status:home?'Order prepared; awaiting QR and owner payment verification':'Order prepared; cash at shop'};
  $('sendOrder').addEventListener('click',()=>{if(!orders.some(o=>o.id===id)){orders.push(prepared);write('ravi_orders',orders)}});
@@ -173,7 +219,7 @@ async function handleUser(user){
     });
     await refreshCatalog();
     if(auth.currentUser?.uid!==user.uid)return;
-    adminOpen=true;cart={};invalidatePayment();$('admin').style.display='block';$('adminButton').textContent='Sign out of shop admin';status('Live menu connected. Your changes will publish directly.');authStatus('Signed in as shop admin.');render();$('admin').scrollIntoView({behavior:'smooth'});
+    adminOpen=true;cart={};resetDeliveryLocation();$('admin').style.display='block';$('adminButton').textContent='Sign out of shop admin';status('Live menu connected. Your changes will publish directly.');authStatus('Signed in as shop admin.');render();$('admin').scrollIntoView({behavior:'smooth'});
   }catch(e){adminOpen=false;$('admin').style.display='none';authStatus(friendly(e));try{await fb.signOut(auth)}catch{}}
   finally{setBusy(false)}
 }
@@ -231,8 +277,9 @@ function download(name,data){let url=URL.createObjectURL(new Blob([JSON.stringif
 function exportCatalog(){if(adminOpen)download('products.json',products)}
 function exportOrders(){if(adminOpen)download('ravi-sweets-orders.json',orders)}
 document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelector('.filters .active').classList.remove('active');b.classList.add('active');render()});
-$('method').onchange=()=>{invalidatePayment();updatePayment();if(homeDelivery())showDeliveryDialog()};
-['customer','mobile','street','city','state','pincode','remarks'].forEach(id=>$(id).addEventListener('input',clearPrepared));
+$('method').onchange=()=>{resetDeliveryLocation();updatePayment();if(homeDelivery())showDeliveryDialog()};
+['customer','mobile','remarks'].forEach(id=>$(id).addEventListener('input',clearPrepared));
+['street','city','state','pincode'].forEach(id=>$(id).addEventListener('input',()=>{resetDeliveryLocation();updatePayment()}));
 $('year').textContent=new Date().getFullYear();
 render();
 (async()=>{
